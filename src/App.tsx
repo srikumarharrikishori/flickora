@@ -1,26 +1,41 @@
 import { useEffect, useState } from 'react';
 import { getMovies } from './services/movieService';
 import type { Movie } from './types/movie';
+import { Busy, Empty, Failure } from './components/common';
+import { MovieGrid } from './components/movies';
 
 function App() {
     const [movies, setMovies] = useState<Movie[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
+        let active = true;
+
         async function loadMovies() {
             try {
                 const data = await getMovies();
-                setMovies(data);
+                if (active) setMovies(data);
             } catch {
-                setError('Failed to load movies.');
+                if (active) setError('Failed to load movies.');
             } finally {
-                setLoading(false);
+                if (active) setLoading(false);
             }
         }
 
         void loadMovies();
-    }, []);
+
+        return () => {
+            active = false;
+        };
+    }, [attempt]);
+
+    function retry() {
+        setLoading(true);
+        setError('');
+        setAttempt(previous => previous + 1);
+    }
 
     return (
         <main className="container">
@@ -31,13 +46,13 @@ function App() {
             <p>Your personal movie watchlist.</p>
 
             {loading ? (
-                <p>Loading movies...</p>
+                <Busy />
             ) : error ? (
-                <p role="alert">{error}</p>
+                <Failure message={error} retry={retry} />
             ) : movies.length === 0 ? (
-                <p>No movies found.</p>
+                <Empty title="No movies found" />
             ) : (
-                <p>{movies.length} movies available.</p>
+                <MovieGrid movies={movies} />
             )}
         </main>
     );
