@@ -23,8 +23,11 @@ function App() {
     }, []);
 
     return (
-        <main>
-            <h1>Flickora</h1>
+        <main className="container">
+            <h1 className="wordmark">
+                <span className="wordmark-accent">Flick</span>ora.
+            </h1>
+
             <p>Your personal movie watchlist.</p>
 
             {loading ? (
