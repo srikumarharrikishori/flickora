@@ -6,6 +6,7 @@ import { Busy, Empty, Failure } from './components/common';
 import { Layout } from './components/layout';
 import Discover from './pages/Discover';
 import Catalogue from './pages/Catalogue';
+import Details from './pages/Details';
 
 function App() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -60,6 +61,12 @@ function App() {
                     path="movies"
                     element={status ?? <Catalogue movies={movies} />}
                 />
+
+                <Route
+                    path="movies/:id"
+                    element={status ?? <Details movies={movies} />}
+                />
+
 
                 <Route
                     path="*"

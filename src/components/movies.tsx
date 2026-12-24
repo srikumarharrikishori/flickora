@@ -1,12 +1,21 @@
+import { Link } from 'react-router-dom';
 import type { Movie } from '../types/movie';
 import { Poster, Rating } from './common';
 
 export function MovieCard({ movie }: { movie: Movie }) {
     return (
         <article className="movie-card">
-            <Poster movie={movie} />
+
+            <Link
+                to={`/movies/${movie.id}`}
+                className="poster-link"
+                aria-label={`View ${movie.title}`}
+            >
+                <Poster movie={movie} />
+            </Link>
 
             <div className="movie-info">
+
                 <div className="movie-meta">
                     <span>
                         {movie.releaseYear} · {movie.genre}
@@ -15,8 +24,15 @@ export function MovieCard({ movie }: { movie: Movie }) {
                     <Rating value={movie.rating} />
                 </div>
 
-                <h3 className="movie-title">{movie.title}</h3>
+                <Link
+                    to={`/movies/${movie.id}`}
+                    className="movie-title"
+                >
+                    {movie.title}
+                </Link>
+
             </div>
+
         </article>
     );
 }

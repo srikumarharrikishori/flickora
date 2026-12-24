@@ -58,8 +58,11 @@ export default function Discover({ movies }: { movies: Movie[] }) {
                         {activeMovie.description}
                     </p>
 
-                    <Link className="btn primary" to="/movies">
-                        Explore movies
+                    <Link
+                        className="btn primary"
+                        to={`/movies/${activeMovie.id}`}
+                    >
+                        View movie
                     </Link>
 
                 </div>
