@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Link, Route, Routes } from 'react-router-dom';
 import { getMovies } from './services/movieService';
 import type { Movie } from './types/movie';
 import { Busy, Empty, Failure } from './components/common';
-import { MovieGrid } from './components/movies';
+import { Layout } from './components/layout';
+import Discover from './pages/Discover';
+import Catalogue from './pages/Catalogue';
 
 function App() {
     const [movies, setMovies] = useState<Movie[]>([]);
@@ -37,24 +40,40 @@ function App() {
         setAttempt(previous => previous + 1);
     }
 
+    const status = loading ? (
+        <Busy />
+    ) : error ? (
+        <Failure message={error} retry={retry} />
+    ) : movies.length === 0 ? (
+        <Empty title="No movies found" />
+    ) : null;
+
     return (
-        <main className="container">
-            <h1 className="wordmark">
-                <span className="wordmark-accent">Flick</span>ora.
-            </h1>
+        <Routes>
+            <Route element={<Layout />}>
+                <Route
+                    index
+                    element={status ?? <Discover movies={movies} />}
+                />
 
-            <p>Your personal movie watchlist.</p>
+                <Route
+                    path="movies"
+                    element={status ?? <Catalogue movies={movies} />}
+                />
 
-            {loading ? (
-                <Busy />
-            ) : error ? (
-                <Failure message={error} retry={retry} />
-            ) : movies.length === 0 ? (
-                <Empty title="No movies found" />
-            ) : (
-                <MovieGrid movies={movies} />
-            )}
-        </main>
+                <Route
+                    path="*"
+                    element={
+                        <div className="empty">
+                            <h1>404 - Page not found</h1>
+                            <Link className="btn primary" to="/">
+                                Back to Discover
+                            </Link>
+                        </div>
+                    }
+                />
+            </Route>
+        </Routes>
     );
 }
 

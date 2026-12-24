@@ -179,3 +179,96 @@ main.container {
         gap: 14px;
     }
 }
+
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+}
+
+.nav-wrap {
+    width: min(100% - 40px, 1360px);
+    margin: auto;
+    min-height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 28px;
+    white-space: nowrap;
+}
+
+.logo-mark {
+    width: 39px;
+    height: 39px;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.nav a {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav a.active {
+    color: var(--aurora);
+}
+
+.nav a:hover {
+    color: var(--text);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+main.container {
+    min-height: 75vh;
+}
+
+.footer {
+    padding: 30px 0;
+    border-top: 1px solid var(--line);
+}
+
+.footer p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+@media (max-width: 480px) {
+    .nav-wrap {
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-block: 12px;
+    }
+
+    .nav {
+        gap: 16px;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .logo-mark {
+        width: 32px;
+        height: 32px;
+    }
+}
