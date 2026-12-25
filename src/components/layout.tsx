@@ -51,6 +51,11 @@ export function Layout() {
                     </nav>
 
                     <div className="nav-actions">
+                        {token && (
+                            <Link className="btn primary" to="/movies/new">
+                                + Add movie
+                            </Link>
+                        )}
                         {token ? (
                             <button
                                 className="btn outline"

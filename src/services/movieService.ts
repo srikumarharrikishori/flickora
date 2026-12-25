@@ -1,5 +1,7 @@
 import { genres } from '../types/movie';
 import type { Movie } from '../types/movie';
+import type { MovieFormData } from '../types/movie';
+import { validateMovie } from '../utils/movies';
 
 const STORAGE_KEY = 'flickora.movies.v1';
 
@@ -87,4 +89,31 @@ export function persist(movies: Movie[]): string | null {
     } catch {
         return 'Changes could not be saved to browser storage.';
     }
+}
+
+
+export async function createMovie(
+    movies: Movie[],
+    data: MovieFormData
+): Promise<Movie> {
+
+    if (Object.keys(validateMovie(data)).length > 0) {
+        throw new Error('Check the movie information.');
+    }
+
+    const id = Math.max(
+        0,
+        ...movies.map(movie => movie.id)
+    ) + 1;
+
+    return {
+        ...data,
+        title: data.title.trim(),
+        director: data.director.trim(),
+        description: data.description.trim(),
+        posterUrl: data.posterUrl.trim(),
+        backdropUrl: data.backdropUrl?.trim() || undefined,
+        id,
+        createdAt: new Date().toISOString()
+    };
 }

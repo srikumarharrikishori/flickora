@@ -1,4 +1,6 @@
 import type { Movie, Filters } from '../types/movie';
+import { genres } from '../types/movie';
+import type { MovieFormData, Errors } from '../types/movie';
 
 export const defaultFilters: Filters = {
     search: '',
@@ -48,4 +50,75 @@ export function filterMovies(movies: Movie[], filters: Filters): Movie[] {
         default:
             return filtered;
     }
+}
+
+
+function isValidUrl(value: string): boolean {
+    try {
+        const url = new URL(value);
+
+        return url.protocol === 'http:' ||
+            url.protocol === 'https:';
+    } catch {
+        return false;
+    }
+}
+
+export function validateMovie(data: MovieFormData): Errors {
+    const errors: Errors = {};
+    const currentYear = new Date().getFullYear();
+
+    if (data.title.trim().length < 2) {
+        errors.title = 'Enter at least 2 characters.';
+    }
+
+    if (data.description.trim().length < 10) {
+        errors.description = 'Enter at least 10 characters.';
+    }
+
+    if (!data.director.trim()) {
+        errors.director = 'Director is required.';
+    }
+
+    if (!genres.includes(data.genre)) {
+        errors.genre = 'Select a valid genre.';
+    }
+
+    if (
+        !Number.isInteger(data.releaseYear) ||
+        data.releaseYear < 1888 ||
+        data.releaseYear > currentYear + 2
+    ) {
+        errors.releaseYear = 'Enter a valid release year.';
+    }
+
+    if (
+        !Number.isInteger(data.duration) ||
+        data.duration < 1 ||
+        data.duration > 600
+    ) {
+        errors.duration = 'Enter a duration between 1 and 600 minutes.';
+    }
+
+    if (
+        !Number.isFinite(data.rating) ||
+        data.rating < 0 ||
+        data.rating > 10
+    ) {
+        errors.rating = 'Rating must be between 0 and 10.';
+    }
+
+    if (!isValidUrl(data.posterUrl.trim())) {
+        errors.posterUrl = 'Enter a valid poster URL.';
+    }
+
+    if (data.backdropUrl && !isValidUrl(data.backdropUrl.trim())) {
+        errors.backdropUrl = 'Enter a valid backdrop URL.';
+    }
+
+    if (data.notes.length > 500) {
+        errors.notes = 'Notes cannot exceed 500 characters.';
+    }
+
+    return errors;
 }

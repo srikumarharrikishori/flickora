@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import type { Movie } from '../types/movie';
-import { getMovies, persist } from '../services/movieService';
 import { useAuthStore } from './authStore';
+import type { Movie, MovieFormData } from '../types/movie';
+import { getMovies, persist, createMovie } from '../services/movieService';
 
 export type MoviePatch = Partial<
     Pick<Movie, 'inWatchlist' | 'watchStatus' | 'personalRating'>
@@ -16,6 +16,7 @@ interface MovieState {
     load: () => Promise<void>;
     patch: (id: number, changes: MoviePatch) => void;
     clearNotice: () => void;
+    add: (data: MovieFormData) => Promise<Movie>;
 }
 
 export const useMovieStore = create<MovieState>((set, get) => ({
@@ -52,6 +53,25 @@ export const useMovieStore = create<MovieState>((set, get) => ({
             set({ loading: false });
         }
     },
+
+    add: async (data) => {
+    if (!useAuthStore.getState().token) {
+        throw new Error('Please sign in first.');
+    }
+
+    const movie = await createMovie(get().movies, data);
+
+    const updatedMovies = [movie, ...get().movies];
+
+    const warning = persist(updatedMovies);
+
+    set({
+        movies: updatedMovies,
+        notice: warning ?? 'Movie added to your collection.'
+    });
+
+    return movie;
+},
 
     patch: (id, changes) => {
         if (!useAuthStore.getState().token) {
