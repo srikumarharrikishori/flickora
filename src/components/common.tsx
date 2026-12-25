@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Movie } from '../types/movie';
 
 export function Poster({ movie }: { movie: Movie }) {
@@ -96,5 +96,86 @@ export function SaveButton({
                 ? saved ? '✓' : '+'
                 : saved ? 'In watchlist' : 'Add to watchlist'}
         </button>
+    );
+}
+
+export function ConfirmDialog({
+    title,
+    onCancel,
+    onConfirm,
+    pending,
+    error
+}: {
+    title: string;
+    onCancel: () => void;
+    onConfirm: () => void;
+    pending: boolean;
+    error?: string;
+}) {
+
+    const dialogRef = useRef<HTMLDialogElement>(null);
+
+    useEffect(() => {
+        const dialog = dialogRef.current;
+
+        dialog?.showModal();
+
+        return () => {
+            dialog?.close();
+        };
+    }, []);
+
+    return (
+        <dialog
+            ref={dialogRef}
+            className="dialog"
+            aria-labelledby="delete-heading"
+            aria-describedby="delete-description"
+            onCancel={event => {
+                event.preventDefault();
+
+                if (!pending) {
+                    onCancel();
+                }
+            }}
+        >
+
+            <h2 id="delete-heading">Delete movie?</h2>
+
+            <p id="delete-description">
+                Are you sure you want to delete <strong>{title}</strong>?
+                This action cannot be undone.
+            </p>
+
+            {error && (
+                <p className="field-error" role="alert">
+                    {error}
+                </p>
+            )}
+
+            <div className="actions">
+
+                <button
+                    className="btn outline"
+                    type="button"
+                    autoFocus
+                    disabled={pending}
+                    onClick={onCancel}
+                >
+                    Cancel
+                </button>
+
+                <button
+                    className="btn danger"
+                    type="button"
+                    disabled={pending}
+                    onClick={onConfirm}
+                >
+                    {pending ? 'Deleting...' : 'Delete movie'}
+                </button>
+
+            </div>
+
+        </dialog>
     );
 }

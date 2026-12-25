@@ -936,3 +936,49 @@ select:focus-visible {
         padding: 20px;
     }
 }
+
+.btn.danger {
+    background: var(--cherry);
+    color: white;
+}
+
+.btn.danger:hover:not(:disabled) {
+    background: #C90030;
+}
+
+.dialog {
+    width: min(440px, calc(100% - 32px));
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--text);
+}
+
+.dialog::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.dialog h2 {
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.dialog p {
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.dialog strong {
+    color: var(--text);
+}
+
+.dialog .actions {
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.dialog .field-error {
+    color: #FF9D9D;
+    margin-top: 12px;
+}

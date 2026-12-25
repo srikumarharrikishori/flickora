@@ -1,13 +1,23 @@
-import { Link, useParams } from 'react-router-dom';
 import type { Movie } from '../types/movie';
-import { Poster, Rating, Empty, SaveButton } from '../components/common';
+import {Poster,Rating,Empty,SaveButton,ConfirmDialog} from '../components/common';
 import { useMovieActions } from '../hooks/useMovieActions';
+import { useState } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+import { useMovieStore } from '../store/movieStore';
 
 export default function Details({ movies }: { movies: Movie[] }) {
     const { id } = useParams();
     const { change, error: actionError } = useMovieActions();
 
     const movie = movies.find(item => String(item.id) === id);
+    const navigate = useNavigate();
+    const token = useAuthStore(state => state.token);
+    const remove = useMovieStore(state => state.remove);
+
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState('');
 
     if (!movie) {
         return (
@@ -20,6 +30,27 @@ export default function Details({ movies }: { movies: Movie[] }) {
             </div>
         );
     }
+
+    async function handleDelete(movieId: number) {
+    setDeleting(true);
+    setDeleteError('');
+
+    try {
+        await remove(movieId);
+
+        setConfirmDelete(false);
+        navigate('/movies');
+
+    } catch (error) {
+        setDeleteError(
+            error instanceof Error
+                ? error.message
+                : 'Unable to delete movie.'
+        );
+    } finally {
+        setDeleting(false);
+    }
+}
 
     return (
         <section className="details-page">
@@ -48,70 +79,101 @@ export default function Details({ movies }: { movies: Movie[] }) {
 
                     <div className="actions">
 
-    <SaveButton
-        saved={movie.inWatchlist}
-        title={movie.title}
-        onClick={() =>
-            change(movie.id, {
-                inWatchlist: !movie.inWatchlist
-            })
-        }
-    />
+                    <SaveButton
+                        saved={movie.inWatchlist}
+                        title={movie.title}
+                        onClick={() =>
+                            change(movie.id, {
+                                inWatchlist: !movie.inWatchlist
+                            })
+                        }
+                    />
 
-    <button
-        className="btn outline"
-        onClick={() =>
-            change(movie.id, {
-                watchStatus:
-                    movie.watchStatus === 'watched'
-                        ? 'unwatched'
-                        : 'watched'
-            })
-        }
-    >
-        {movie.watchStatus === 'watched'
-            ? 'Mark unwatched'
-            : 'Mark watched'}
-    </button>
+                    <button
+                        className="btn outline"
+                        onClick={() =>
+                            change(movie.id, {
+                                watchStatus:
+                                    movie.watchStatus === 'watched'
+                                        ? 'unwatched'
+                                        : 'watched'
+                            })
+                        }
+                    >
+                        {movie.watchStatus === 'watched'
+                            ? 'Mark unwatched'
+                            : 'Mark watched'}
+                    </button>
 
-</div>
+                    {token && (
+    <div className="actions">
 
-<div className="personal-rating">
+        <Link
+            className="btn outline"
+            to={`/movies/${movie.id}/edit`}
+        >
+            Edit movie
+        </Link>
 
-    <label htmlFor="personal-rating">Your rating</label>
+        <button
+            className="btn danger"
+            type="button"
+            onClick={() => {
+                setDeleteError('');
+                setConfirmDelete(true);
+            }}
+        >
+            Delete movie
+        </button>
 
-    <select
-        id="personal-rating"
-        value={movie.personalRating ?? ''}
-        onChange={event =>
-            change(movie.id, {
-                personalRating: event.target.value === ''
-                    ? null
-                    : Number(event.target.value)
-            })
-        }
-    >
-        <option value="">Not rated</option>
-
-        {Array.from({ length: 11 }, (_, index) => (
-            <option key={index} value={index}>
-                {index}/10
-            </option>
-        ))}
-    </select>
-
-</div>
-
-{actionError && (
-    <p className="field-error" role="alert">
-        {actionError}
-    </p>
+    </div>
 )}
+
+                </div>
+
+                <div className="personal-rating">
+
+                    <label htmlFor="personal-rating">Your rating</label>
+
+                    <select
+                        id="personal-rating"
+                        value={movie.personalRating ?? ''}
+                        onChange={event =>
+                            change(movie.id, {
+                                personalRating: event.target.value === ''
+                                    ? null
+                                    : Number(event.target.value)
+                            })
+                        }
+                    >
+                        <option value="">Not rated</option>
+
+                        {Array.from({ length: 11 }, (_, index) => (
+                            <option key={index} value={index}>
+                                {index}/10
+                            </option>
+                        ))}
+                    </select>
+
+                </div>
+
+                {actionError && (
+                    <p className="field-error" role="alert">
+                        {actionError}
+                    </p>
+                )}
 
                     <div className="detail-description">
                         <h2>Overview</h2>
                         <p>{movie.description}</p>
                     </div>
+
+                    {movie.notes && (
+                        <div className="detail-description">
+                            <h2>Personal notes</h2>
+                            <p>{movie.notes}</p>
+                        </div>
+                    )}
 
                     <dl className="film-facts">
 
@@ -159,6 +221,16 @@ export default function Details({ movies }: { movies: Movie[] }) {
 
             </div>
 
+            {confirmDelete && (
+                <ConfirmDialog
+                    title={movie.title}
+                    pending={deleting}
+                    error={deleteError}
+                    onCancel={() => setConfirmDelete(false)}
+                    onConfirm={() => void handleDelete(movie.id)}
+                />
+            )}
+            
         </section>
     );
 }

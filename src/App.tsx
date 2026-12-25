@@ -10,6 +10,7 @@ import Login from './pages/Login';
 import Watchlist from './pages/Watchlist';
 import ProtectedRoute from './components/ProtectedRoute';
 import AddMovie from './pages/AddMovie';
+import EditMovie from './pages/EditMovie';
 
 function App() {
     const movies = useMovieStore(state => state.movies);
@@ -61,6 +62,11 @@ function App() {
                     <Route
                         path="movies/new"
                         element={status ?? <AddMovie />}
+                    />
+
+                    <Route
+                        path="movies/:id/edit"
+                        element={status ?? <EditMovie />}
                     />
                 </Route>
 

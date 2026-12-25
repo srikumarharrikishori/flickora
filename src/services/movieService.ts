@@ -117,3 +117,40 @@ export async function createMovie(
         createdAt: new Date().toISOString()
     };
 }
+
+export async function updateMovie(
+    movie: Movie,
+    data: MovieFormData
+): Promise<Movie> {
+
+    if (Object.keys(validateMovie(data)).length > 0) {
+        throw new Error('Check the movie information.');
+    }
+
+    return {
+        ...movie,
+        ...data,
+        id: movie.id,
+        title: data.title.trim(),
+        director: data.director.trim(),
+        description: data.description.trim(),
+        posterUrl: data.posterUrl.trim(),
+        backdropUrl: data.backdropUrl?.trim() || undefined,
+        createdAt: movie.createdAt,
+        posterFallback: data.posterUrl.trim() === movie.posterUrl
+            ? movie.posterFallback
+            : undefined
+    };
+}
+
+export async function deleteMovie(
+    movies: Movie[],
+    id: number
+): Promise<Movie[]> {
+
+    if (!movies.some(movie => movie.id === id)) {
+        throw new Error('Movie not found.');
+    }
+
+    return movies.filter(movie => movie.id !== id);
+}
