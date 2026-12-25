@@ -1,13 +1,21 @@
 import { create } from 'zustand';
 import type { Movie } from '../types/movie';
 import { getMovies, persist } from '../services/movieService';
+import { useAuthStore } from './authStore';
+
+export type MoviePatch = Partial<
+    Pick<Movie, 'inWatchlist' | 'watchStatus' | 'personalRating'>
+>;
 
 interface MovieState {
     movies: Movie[];
     loading: boolean;
     loaded: boolean;
     error: string | null;
+    notice: string | null;
     load: () => Promise<void>;
+    patch: (id: number, changes: MoviePatch) => void;
+    clearNotice: () => void;
 }
 
 export const useMovieStore = create<MovieState>((set, get) => ({
@@ -15,16 +23,14 @@ export const useMovieStore = create<MovieState>((set, get) => ({
     loading: false,
     loaded: false,
     error: null,
+    notice: null,
 
     load: async () => {
         if (get().loading || get().loaded) {
             return;
         }
 
-        set({
-            loading: true,
-            error: null
-        });
+        set({ loading: true, error: null });
 
         try {
             const movies = await getMovies();
@@ -45,5 +51,42 @@ export const useMovieStore = create<MovieState>((set, get) => ({
         } finally {
             set({ loading: false });
         }
-    }
+    },
+
+    patch: (id, changes) => {
+        if (!useAuthStore.getState().token) {
+            throw new Error('Please sign in first.');
+        }
+
+        const movies = get().movies;
+
+        if (!movies.some(movie => movie.id === id)) {
+            throw new Error('Movie not found.');
+        }
+
+        const rating = changes.personalRating;
+
+        if (
+            rating !== undefined &&
+            rating !== null &&
+            (!Number.isInteger(rating) || rating < 0 || rating > 10)
+        ) {
+            throw new Error('Rating must be between 0 and 10.');
+        }
+
+        const updatedMovies = movies.map(movie =>
+            movie.id === id
+                ? { ...movie, ...changes }
+                : movie
+        );
+
+        const warning = persist(updatedMovies);
+
+        set({
+            movies: updatedMovies,
+            notice: warning ?? 'Your collection has been updated.'
+        });
+    },
+
+    clearNotice: () => set({ notice: null })
 }));

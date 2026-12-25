@@ -755,3 +755,107 @@ select:focus-visible {
         padding: 22px;
     }
 }
+
+.movie-art {
+    position: relative;
+}
+
+.save-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #ffffff40;
+    border-radius: 6px;
+    background: #171717e6;
+    color: white;
+    font-size: 22px;
+}
+
+.save-icon.saved {
+    background: var(--aurora);
+    color: var(--bg);
+    border-color: var(--aurora);
+}
+
+.watched-tag {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: var(--aurora);
+    color: var(--bg);
+    padding: 5px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.btn.aurora {
+    background: var(--aurora);
+    color: var(--bg);
+}
+
+.btn.small {
+    font-size: 12px;
+    padding: 8px 12px;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.personal-rating {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 180px;
+    margin-top: 25px;
+}
+
+.personal-rating select {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text);
+}
+
+.personal-link {
+    display: block;
+    font-size: 13px;
+    color: var(--aurora);
+    margin-top: 10px;
+}
+
+.watchlist-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: calc(100% - 40px);
+    padding: 15px;
+    border: 1px solid var(--aurora);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+}
+
+.toast button {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 24px;
+}

@@ -6,6 +6,7 @@ import {
 } from 'react-router-dom';
 
 import { useAuthStore } from '../store/authStore';
+import { useMovieStore } from '../store/movieStore';
 
 export function Logo() {
     return (
@@ -27,6 +28,9 @@ export function Layout() {
     const token = useAuthStore(state => state.token);
     const logout = useAuthStore(state => state.logout);
     const navigate = useNavigate();
+    const notice = useMovieStore(state => state.notice);
+    const clearNotice = useMovieStore(state => state.clearNotice);
+
 
     function handleLogout() {
         logout();
@@ -74,6 +78,20 @@ export function Layout() {
                     <p>Your cinema, your collection.</p>
                 </div>
             </footer>
+
+            {notice && (
+                <div className="toast" role="status">
+                    <span>{notice}</span>
+
+                    <button
+                        type="button"
+                        aria-label="Dismiss message"
+                        onClick={clearNotice}
+                    >
+                        ×
+                    </button>
+                </div>
+            )}
         </>
     );
 }

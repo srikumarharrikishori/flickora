@@ -64,3 +64,37 @@ export function Failure({ message, retry }: {
         </div>
     );
 }
+
+export function SaveButton({
+    saved,
+    title,
+    onClick,
+    compact = false
+}: {
+    saved: boolean;
+    title: string;
+    onClick: () => void;
+    compact?: boolean;
+}) {
+    return (
+        <button
+            type="button"
+            className={
+                compact
+                    ? `save-icon ${saved ? 'saved' : ''}`
+                    : `btn ${saved ? 'aurora' : 'outline'}`
+            }
+            aria-pressed={saved}
+            aria-label={
+                saved
+                    ? `Remove ${title} from watchlist`
+                    : `Add ${title} to watchlist`
+            }
+            onClick={onClick}
+        >
+            {compact
+                ? saved ? '✓' : '+'
+                : saved ? 'In watchlist' : 'Add to watchlist'}
+        </button>
+    );
+}

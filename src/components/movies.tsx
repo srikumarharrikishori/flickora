@@ -1,18 +1,48 @@
 import { Link } from 'react-router-dom';
 import type { Movie } from '../types/movie';
-import { Poster, Rating } from './common';
+import { Poster, Rating, SaveButton } from './common';
+import { useMovieActions } from '../hooks/useMovieActions';
 
-export function MovieCard({ movie }: { movie: Movie }) {
+export function MovieCard({
+    movie,
+    watchControls = false
+}: {
+    movie: Movie;
+    watchControls?: boolean;
+}) {
+    const { change, error } = useMovieActions();
+
     return (
         <article className="movie-card">
 
-            <Link
-                to={`/movies/${movie.id}`}
-                className="poster-link"
-                aria-label={`View ${movie.title}`}
-            >
-                <Poster movie={movie} />
-            </Link>
+            <div className="movie-art">
+
+                <Link
+                    to={`/movies/${movie.id}`}
+                    className="poster-link"
+                    aria-label={`View ${movie.title}`}
+                >
+                    <Poster movie={movie} />
+                </Link>
+
+                <SaveButton
+                    saved={movie.inWatchlist}
+                    title={movie.title}
+                    compact
+                    onClick={() =>
+                        change(movie.id, {
+                            inWatchlist: !movie.inWatchlist
+                        })
+                    }
+                />
+
+                {movie.watchStatus === 'watched' && (
+                    <span className="watched-tag">
+                        ✓ Watched
+                    </span>
+                )}
+
+            </div>
 
             <div className="movie-info">
 
@@ -31,17 +61,62 @@ export function MovieCard({ movie }: { movie: Movie }) {
                     {movie.title}
                 </Link>
 
+                {watchControls && (
+                    <>
+                        <button
+                            className="btn outline small"
+                            onClick={() =>
+                                change(movie.id, {
+                                    watchStatus:
+                                        movie.watchStatus === 'watched'
+                                            ? 'unwatched'
+                                            : 'watched'
+                                })
+                            }
+                        >
+                            {movie.watchStatus === 'watched'
+                                ? 'Mark unwatched'
+                                : 'Mark watched'}
+                        </button>
+
+                        <Link
+                            className="personal-link"
+                            to={`/movies/${movie.id}`}
+                        >
+                            {movie.personalRating === null
+                                ? 'Rate this movie'
+                                : `Your rating: ${movie.personalRating}/10`}
+                        </Link>
+                    </>
+                )}
+
+                {error && (
+                    <p className="field-error" role="alert">
+                        {error}
+                    </p>
+                )}
+
             </div>
 
         </article>
     );
 }
 
-export function MovieGrid({ movies }: { movies: Movie[] }) {
+export function MovieGrid({
+    movies,
+    watchControls = false
+}: {
+    movies: Movie[];
+    watchControls?: boolean;
+}) {
     return (
         <div className="movie-grid">
             {movies.map(movie => (
-                <MovieCard key={movie.id} movie={movie} />
+                <MovieCard
+                    key={movie.id}
+                    movie={movie}
+                    watchControls={watchControls}
+                />
             ))}
         </div>
     );
