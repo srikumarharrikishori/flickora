@@ -1,4 +1,11 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import {
+    Link,
+    NavLink,
+    Outlet,
+    useNavigate
+} from 'react-router-dom';
+
+import { useAuthStore } from '../store/authStore';
 
 export function Logo() {
     return (
@@ -17,16 +24,43 @@ export function Logo() {
 }
 
 export function Layout() {
+    const token = useAuthStore(state => state.token);
+    const logout = useAuthStore(state => state.logout);
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        logout();
+        navigate('/');
+    }
+
     return (
         <>
             <header className="header">
                 <div className="nav-wrap">
+
                     <Logo />
 
                     <nav className="nav" aria-label="Main navigation">
                         <NavLink to="/" end>Discover</NavLink>
                         <NavLink to="/movies">Movies</NavLink>
+                        <NavLink to="/watchlist">Watchlist</NavLink>
                     </nav>
+
+                    <div className="nav-actions">
+                        {token ? (
+                            <button
+                                className="btn outline"
+                                onClick={handleLogout}
+                            >
+                                Sign out
+                            </button>
+                        ) : (
+                            <Link className="btn primary" to="/login">
+                                Sign in
+                            </Link>
+                        )}
+                    </div>
+
                 </div>
             </header>
 

@@ -6,6 +6,9 @@ import { Layout } from './components/layout';
 import Discover from './pages/Discover';
 import Catalogue from './pages/Catalogue';
 import Details from './pages/Details';
+import Login from './pages/Login';
+import Watchlist from './pages/Watchlist';
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
     const movies = useMovieStore(state => state.movies);
@@ -45,6 +48,16 @@ function App() {
                     path="movies/:id"
                     element={status ?? <Details movies={movies} />}
                 />
+
+                <Route path="login" element={<Login />} />
+
+                <Route element={<ProtectedRoute />}>
+                    <Route
+                        path="watchlist"
+                        element={status ?? <Watchlist movies={movies} />}
+                    />
+                </Route>
+
 
                 <Route
                     path="*"
