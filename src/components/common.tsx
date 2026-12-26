@@ -29,8 +29,12 @@ export function Poster({ movie }: { movie: Movie }) {
 
 export function Rating({ value }: { value: number }) {
     return (
-        <span className="rating">
-            ★ {value.toFixed(1)}
+        <span
+            className="rating"
+            aria-label={`Demo rating ${value.toFixed(1)} out of 10`}
+        >
+            <span aria-hidden="true">★ </span>
+            {value.toFixed(1)}
         </span>
     );
 }

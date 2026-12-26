@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react';
+
 import {
     Link,
     NavLink,
     Outlet,
-    useNavigate
+    useNavigate,
+    useLocation
 } from 'react-router-dom';
 
 import { useAuthStore } from '../store/authStore';
@@ -25,64 +28,166 @@ export function Logo() {
 }
 
 export function Layout() {
+    const [menuOpen, setMenuOpen] = useState(false);
+
     const token = useAuthStore(state => state.token);
     const logout = useAuthStore(state => state.logout);
-    const navigate = useNavigate();
+
     const notice = useMovieStore(state => state.notice);
     const clearNotice = useMovieStore(state => state.clearNotice);
 
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    useEffect(() => {
+        const pageNames: Record<string, string> = {
+            '/': 'Discover',
+            '/movies': 'Movies',
+            '/watchlist': 'Watchlist',
+            '/dashboard': 'Dashboard',
+            '/login': 'Sign in',
+            '/movies/new': 'Add movie'
+        };
+
+        const pageName = pageNames[location.pathname] ??
+            (location.pathname.endsWith('/edit')
+                ? 'Edit movie'
+                : 'Movie details');
+
+        document.title = `${pageName} | Flickora`;
+
+        window.scrollTo(0, 0);
+
+    }, [location.pathname]);
 
     function handleLogout() {
         logout();
+        setMenuOpen(false);
         navigate('/');
+    }
+
+    function closeMenu() {
+        setMenuOpen(false);
     }
 
     return (
         <>
+            <a
+                className="skip-link"
+                href="#main-content"
+                onClick={event => {
+                    event.preventDefault();
+                    document.getElementById('main-content')?.focus();
+                }}
+            >
+                Skip to content
+            </a>
+
             <header className="header">
+
                 <div className="nav-wrap">
 
                     <Logo />
 
-                    <nav className="nav" aria-label="Main navigation">
-                        <NavLink to="/" end>Discover</NavLink>
-                        <NavLink to="/movies">Movies</NavLink>
-                        <NavLink to="/watchlist">Watchlist</NavLink>
-                        <NavLink to="/dashboard">Dashboard</NavLink>
-                    </nav>
+                    <button
+                        className="mobile-toggle"
+                        type="button"
+                        aria-expanded={menuOpen}
+                        aria-controls="navigation-panel"
+                        onClick={() => setMenuOpen(!menuOpen)}
+                    >
+                        {menuOpen ? '✕ Close' : '☰ Menu'}
+                    </button>
 
-                    <div className="nav-actions">
-                        {token && (
-                            <Link className="btn primary" to="/movies/new">
-                                + Add movie
-                            </Link>
-                        )}
-                        {token ? (
-                            <button
-                                className="btn outline"
-                                onClick={handleLogout}
-                            >
-                                Sign out
-                            </button>
-                        ) : (
-                            <Link className="btn primary" to="/login">
-                                Sign in
-                            </Link>
-                        )}
+                    <div
+                        id="navigation-panel"
+                        className={`nav-panel ${menuOpen ? 'open' : ''}`}
+                    >
+
+                        <nav className="nav" aria-label="Main navigation">
+
+                            <NavLink to="/" end onClick={closeMenu}>
+                                Discover
+                            </NavLink>
+
+                            <NavLink to="/movies" onClick={closeMenu}>
+                                Movies
+                            </NavLink>
+
+                            <NavLink to="/watchlist" onClick={closeMenu}>
+                                Watchlist
+                            </NavLink>
+
+                            <NavLink to="/dashboard" onClick={closeMenu}>
+                                Dashboard
+                            </NavLink>
+
+                        </nav>
+
+                        <div className="nav-actions">
+
+                            {token && (
+                                <Link
+                                    className="btn primary"
+                                    to="/movies/new"
+                                    onClick={closeMenu}
+                                >
+                                    + Add movie
+                                </Link>
+                            )}
+
+                            {token ? (
+                                <button
+                                    className="btn outline"
+                                    type="button"
+                                    onClick={handleLogout}
+                                >
+                                    Sign out
+                                </button>
+                            ) : (
+                                <Link
+                                    className="btn primary"
+                                    to="/login"
+                                    onClick={closeMenu}
+                                >
+                                    Sign in
+                                </Link>
+                            )}
+
+                        </div>
+
                     </div>
 
                 </div>
+
             </header>
 
-            <main className="container">
+            <main
+                id="main-content"
+                className="container"
+                tabIndex={-1}
+            >
                 <Outlet />
             </main>
 
             <footer className="footer">
-                <div className="container">
-                    <Logo />
-                    <p>Your cinema, your collection.</p>
+
+                <div className="container footer-inner">
+
+                    <div>
+                        <Logo />
+                        <p>Your cinema, your collection.</p>
+                    </div>
+
+                    <div className="footer-links">
+                        <Link to="/movies">Browse movies</Link>
+                        <Link to="/watchlist">My watchlist</Link>
+                    </div>
+
+                    <small>Flickora · Personal movie tracker</small>
+
                 </div>
+
             </footer>
 
             {notice && (
