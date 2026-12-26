@@ -48,6 +48,7 @@ export function Layout() {
                         <NavLink to="/" end>Discover</NavLink>
                         <NavLink to="/movies">Movies</NavLink>
                         <NavLink to="/watchlist">Watchlist</NavLink>
+                        <NavLink to="/dashboard">Dashboard</NavLink>
                     </nav>
 
                     <div className="nav-actions">

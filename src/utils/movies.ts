@@ -122,3 +122,41 @@ export function validateMovie(data: MovieFormData): Errors {
 
     return errors;
 }
+
+export function getStats(movies: Movie[]) {
+    const savedMovies = movies.filter(movie => movie.inWatchlist);
+
+    const watched = savedMovies.filter(
+        movie => movie.watchStatus === 'watched'
+    ).length;
+
+    const unwatched = savedMovies.length - watched;
+
+    const totalWatched = movies.filter(
+        movie => movie.watchStatus === 'watched'
+    ).length;
+
+    const ratings = movies
+        .map(movie => movie.personalRating)
+        .filter((rating): rating is number => rating !== null);
+
+    const averageRating = ratings.length > 0
+        ? ratings.reduce((total, rating) => total + rating, 0)
+            / ratings.length
+        : null;
+
+    const progress = savedMovies.length > 0
+        ? Math.round((watched / savedMovies.length) * 100)
+        : 0;
+
+    return {
+        total: movies.length,
+        saved: savedMovies.length,
+        watched,
+        unwatched,
+        totalWatched,
+        averageRating,
+        progress
+    };
+}
+
