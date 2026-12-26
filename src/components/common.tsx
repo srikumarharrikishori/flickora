@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Movie } from '../types/movie';
+import { Bookmark, Check } from 'lucide-react';
 
 export function Poster({ movie }: { movie: Movie }) {
     const [failed, setFailed] = useState<string[]>([]);
@@ -96,9 +97,13 @@ export function SaveButton({
             }
             onClick={onClick}
         >
-            {compact
-                ? saved ? '✓' : '+'
-                : saved ? 'In watchlist' : 'Add to watchlist'}
+           {saved
+                ? <Check size={19} />
+                : <Bookmark size={19} />}
+
+            {!compact && (
+                saved ? 'In watchlist' : 'Add to watchlist'
+            )}
         </button>
     );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Search, UserRound } from 'lucide-react';
 
 import {
     Link,
@@ -126,6 +127,16 @@ export function Layout() {
 
                         <div className="nav-actions">
 
+                            <Link
+                                className="search-nav"
+                                to="/movies"
+                                aria-label="Search movies"
+                                onClick={closeMenu}
+                            >
+                                <Search size={21} />
+                            </Link>
+
+
                             {token && (
                                 <Link
                                     className="btn primary"
@@ -150,6 +161,7 @@ export function Layout() {
                                     to="/login"
                                     onClick={closeMenu}
                                 >
+                                    <UserRound size={17} />
                                     Sign in
                                 </Link>
                             )}
